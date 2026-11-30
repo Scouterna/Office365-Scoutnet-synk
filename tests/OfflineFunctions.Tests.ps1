@@ -186,6 +186,12 @@ Describe 'Mandatory moment report' {
         $script:SNSConf.MandatoryMomentCourseDescription = 'Kursbeskrivning för rapporten'
         $script:SNSConf.MandatoryMomentPoliceCheckDescription = 'Registerkontrollbeskrivning för rapporten'
         Mock Write-SNSLog {}
+        Mock Get-EXOMailbox {
+            @(
+                [pscustomobject]@{ CustomAttribute1 = ''; PrimarySmtpAddress = 'responsible@example.org'; UserPrincipalName = 'responsible@example.org'; EmailAddresses = @('SMTP:responsible@example.org') }
+                [pscustomobject]@{ CustomAttribute1 = ''; PrimarySmtpAddress = 'other@example.org'; UserPrincipalName = 'other@example.org'; EmailAddresses = @('SMTP:other@example.org') }
+            )
+        }
     }
 
     It 'filters by age, roles, and validity and renders separate filterable tables' {
@@ -309,6 +315,53 @@ Describe 'Mandatory moment report' {
         }
         $script:sentReportParameters.Message.Body.Content | Should -Match '<h2>Trygga möten</h2>'
         $script:sentReportParameters.Message.Body.Content | Should -Match '<h2>Registerutdrag</h2>'
+    }
+
+    It 'adds primary email addresses for members with configured recipient roles' {
+        $script:SNSConf.MandatoryMomentReportRecipientsRole = @('Kårledare')
+        $memberlist = @{
+            data = @{
+                member1 = @{
+                    member_no = @{ value = '1001' }
+                    roles = @{ value = @{ group = @{ group1 = @{ role1 = @{ role_name = 'Kårledare' } } }; troop = @{} } }
+                }
+                member2 = @{
+                    member_no = @{ value = '1002' }
+                    roles = @{ value = @{ group = @{}; troop = @{ '2' = @{ unit1 = @{ role2 = @{ role_name = 'Kårledare' } } } } } }
+                }
+                member3 = @{
+                    member_no = @{ value = '1003' }
+                    roles = @{ value = @{ group = @{ group1 = @{ role1 = @{ role_name = 'Treasurer' } } }; troop = @{} } }
+                }
+            }
+        }
+        Mock Get-EXOMailbox {
+            @(
+                [pscustomobject]@{ CustomAttribute1 = '1001'; PrimarySmtpAddress = 'responsible@example.org' }
+                [pscustomobject]@{ CustomAttribute1 = '1002'; PrimarySmtpAddress = 'leader@example.org' }
+                [pscustomobject]@{ CustomAttribute1 = '1003'; PrimarySmtpAddress = 'other@example.org' }
+            )
+        }
+        Mock Send-MgUserMail { $script:sentReportParameters = $BodyParameter }
+
+        Send-SNSMandatoryMomentReport -Memberlist $memberlist -AsOfDate ([datetime]'2025-02-01') |
+            Should -BeTrue
+
+        $addresses = @($script:sentReportParameters.Message.ToRecipients | ForEach-Object { $_.EmailAddress.Address })
+        $addresses.Count | Should -Be 3
+        $addresses | Should -Contain 'responsible@example.org'
+        $addresses | Should -Contain 'other@example.org'
+        $addresses | Should -Contain 'leader@example.org'
+    }
+
+    It 'rejects configured recipients that are not Microsoft 365 user mailboxes' {
+        $script:SNSConf.MandatoryMomentReportRecipients = @('external@example.net')
+        Mock Send-MgUserMail {}
+
+        { Send-SNSMandatoryMomentReport -Memberlist @{ data = @{} } -AsOfDate ([datetime]'2025-02-01') } |
+            Should -Throw '*Microsoft 365 user mailboxes*'
+
+        Should -Invoke Send-MgUserMail -Times 0 -Exactly
     }
 
     It 'sends only on the configured cadence and waits the interval for weekly and monthly runs' {

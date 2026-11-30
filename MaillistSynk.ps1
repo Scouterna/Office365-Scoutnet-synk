@@ -43,6 +43,8 @@ $conf.MandatoryMomentExcludedRoles = @()
 
 # Mottagare av rapporten över obligatoriska moment. Lämna listan tom för att inte skicka rapporten.
 $conf.MandatoryMomentReportRecipients = @("ansvarig@scoutkåren")
+# Lägg till primära e-postadresser för medlemmar med någon av dessa Scoutnet-roller.
+$conf.MandatoryMomentReportRecipientsRole = @()
 $conf.MandatoryMomentReportFrequency = 'Monthly' # Monthly (den 1:a), Weekly (måndag) eller Daily.
 $conf.MandatoryMomentMinimumAge = 15
 $conf.MandatoryMomentValidityYears = 3

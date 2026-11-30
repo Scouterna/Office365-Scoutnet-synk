@@ -557,9 +557,98 @@ function Send-SNSMandatoryMomentReport
 
     $recipients = @($Configuration.MandatoryMomentReportRecipients |
         Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+    $recipientRoles = @($Configuration.MandatoryMomentReportRecipientsRole |
+        Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+    if ($null -eq $Memberlist -and $recipientRoles.Count -gt 0)
+    {
+        $Memberlist = Get-SNSApiGroupMemberlist -Credential $Configuration.CredentialMemberlist
+    }
+    $office365Mailboxes = @()
+    $mailboxesByAddress = @{}
+    $mailboxesByScoutnetId = @{}
+    if ($recipients.Count -gt 0 -or $recipientRoles.Count -gt 0)
+    {
+        try
+        {
+            $office365Mailboxes = @(Get-EXOMailbox -RecipientTypeDetails 'UserMailbox' `
+                -Properties CustomAttribute1, PrimarySmtpAddress, UserPrincipalName, EmailAddresses `
+                -ErrorAction Stop -Verbose:$false)
+        }
+        catch
+        {
+            Write-SNSLog -Level 'Error' "Could not retrieve Office 365 mailboxes for mandatory moment report recipients. Error $_"
+            throw
+        }
+
+        foreach ($mailbox in $office365Mailboxes)
+        {
+            $scoutnetId = [string]$mailbox.CustomAttribute1
+            $primarySmtpAddress = [string]$mailbox.PrimarySmtpAddress
+            if (-not [string]::IsNullOrWhiteSpace($scoutnetId) -and
+                -not [string]::IsNullOrWhiteSpace($primarySmtpAddress))
+            {
+                $mailboxesByScoutnetId[$scoutnetId] = $primarySmtpAddress
+            }
+            if (-not [string]::IsNullOrWhiteSpace($primarySmtpAddress))
+            {
+                $mailboxesByAddress[$primarySmtpAddress] = $primarySmtpAddress
+                $userPrincipalName = [string]$mailbox.UserPrincipalName
+                if (-not [string]::IsNullOrWhiteSpace($userPrincipalName))
+                {
+                    $mailboxesByAddress[$userPrincipalName] = $primarySmtpAddress
+                }
+                foreach ($emailAddress in @($mailbox.EmailAddresses))
+                {
+                    $address = [string]$emailAddress -replace '^(?i)smtp:', ''
+                    if ($address -match '^[^:]+@[^:]+$')
+                    {
+                        $mailboxesByAddress[$address] = $primarySmtpAddress
+                    }
+                }
+            }
+        }
+    }
+
+    if ($recipientRoles.Count -gt 0 -and $null -ne $Memberlist)
+    {
+        $memberData = Get-SNSMandatoryMomentValue -Object $Memberlist -Name 'data'
+        if ($memberData -is [System.Collections.IDictionary])
+        {
+            foreach ($memberEntry in $memberData.GetEnumerator())
+            {
+                $member = $memberEntry.Value
+                $roles = Get-SNSMandatoryMomentValue -Object (Get-SNSMandatoryMomentValue -Object $member -Name 'roles') -Name 'value'
+                $memberRoles = @(Get-SNSMandatoryMomentRoleName -RoleData $roles)
+                if (@($memberRoles | Where-Object { $_ -in $recipientRoles }).Count -gt 0)
+                {
+                    $scoutnetId = Get-SNSMandatoryMomentValue -Object (Get-SNSMandatoryMomentValue -Object $member -Name 'member_no') -Name 'value'
+                    if ([string]::IsNullOrWhiteSpace([string]$scoutnetId))
+                    {
+                        $scoutnetId = [string]$memberEntry.Key
+                    }
+                    if ($mailboxesByScoutnetId.ContainsKey([string]$scoutnetId))
+                    {
+                        $recipients += $mailboxesByScoutnetId[[string]$scoutnetId]
+                    }
+                }
+            }
+        }
+    }
+    $unvalidatedRecipients = @($recipients | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Sort-Object -Unique)
+    $recipients = @(
+        foreach ($recipient in $unvalidatedRecipients)
+        {
+            if (-not $mailboxesByAddress.ContainsKey([string]$recipient))
+            {
+                Write-SNSLog -Level 'Error' 'Mandatory moment report recipient validation failed. Every recipient must be a Microsoft 365 user mailbox in this tenant.'
+                throw 'Mandatory moment report recipients must resolve to Microsoft 365 user mailboxes in this tenant.'
+            }
+            $mailboxesByAddress[[string]$recipient]
+        }
+    ) | Sort-Object -Unique
     if ($recipients.Count -eq 0)
     {
-        Write-SNSLog 'Mandatory moment report not sent because no recipients are configured.'
+        Write-SNSLog -Level 'Error' 'Mandatory moment report not sent because no recipients are configured.'
         return $false
     }
     if ([string]::IsNullOrWhiteSpace($Configuration.EmailFromAddress))

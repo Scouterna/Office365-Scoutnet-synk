@@ -25,6 +25,7 @@
     [string]$NewUserInfoEmailContentType="Text"
     [string]$EmailFromAddress = ""
     [string[]]$MandatoryMomentReportRecipients = @()
+    [string[]]$MandatoryMomentReportRecipientsRole = @()
     [string]$MandatoryMomentReportFrequency = 'Monthly'
     [int]$MandatoryMomentMinimumAge = 15
     [int]$MandatoryMomentValidityYears = 3
