@@ -177,6 +177,7 @@ Describe 'Get-SNSApiGroupMemberlist cache' {
 
 Describe 'Mandatory moment report' {
     BeforeEach {
+        function Get-EXOMailbox {}
         $script:SNSConf = [SNSConfiguration]::new()
         $script:SNSConf.EmailFromAddress = 'reports@example.org'
         $script:SNSConf.MandatoryMomentReportRecipients = @('responsible@example.org', 'other@example.org')

@@ -110,7 +110,7 @@ $conf.AllUsersGroupName='ledare@example.se'
 $conf.NewUserEmailSubject="Ditt office 365 konto är skapat"
 
 # Texten i mailet till ny användare. Skickas till användarens primära e-postadress i Scoutnet.
-# Delarna <DisplayName>, <UserPrincipalName> och <Password> byts ut innan mailet skickas. 
+# Delarna <DisplayName>, <UserPrincipalName> och <Password> byts ut innan mailet skickas.
 $conf.NewUserEmailText=@"
 Hej <DisplayName>!
 
@@ -287,28 +287,15 @@ Catch
     Write-SNSLog -Level "Error" "Kunde inte skapa rapporten eller skicka påminnelser om obligatoriska moment. Fel: $_"
 }
 
-$bodyData = (Get-SNSRunSummary -Configuration $conf) + [Environment]::NewLine +
-    (Get-Content -Path $conf.LogFilePath -Raw -Encoding UTF8 -ErrorAction "Continue")
-$params = @{
-    Message = @{
-        Subject = $LogEmailSubject
-        Body = @{
-            ContentType = "Text"
-            Content = $bodyData
-        }
-        ToRecipients = @(
-            @{
-                EmailAddress = @{
-                    Address = $LogEmailToAddress
-                }
-            }
-        )
-    }
-    SaveToSentItems = "false"
-}
+# Skapa ett mail med loggen och skicka till admin.
+
+$params = New-SNSLogEmailBodyParameter -Configuration $conf `
+    -Subject $LogEmailSubject -ToRecipients $LogEmailToAddress `
+    -IncludeRunSummary -IncludeScoutnetRoles
+
+# Anpassa $params.Message innan e-posten skickas om det behövs.
 
 Send-MgUserMail -UserId $LogEmailFromAddress -BodyParameter $params
-
 
 try
 {

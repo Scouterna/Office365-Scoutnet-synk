@@ -7,6 +7,7 @@
 . $PSScriptRoot\SNSConfiguration.ps1
 . $PSScriptRoot\Write-SNSLog.ps1
 . $PSScriptRoot\Get-SNSRunSummary.ps1
+. $PSScriptRoot\New-SNSLogEmailBodyParameter.ps1
 . $PSScriptRoot\Get-SNSStableHash.ps1
 . $PSScriptRoot\Receive-SNSApiJson.ps1
 . $PSScriptRoot\Get-SNSApiGroupCustomlist.ps1
@@ -18,6 +19,7 @@
 . $PSScriptRoot\Send-SNSMandatoryMomentReminder.ps1
 . $PSScriptRoot\Invoke-SNSMandatoryMomentReportAndReminder.ps1
 . $PSScriptRoot\Update-SNMicrosoft365Group.ps1
+. $PSScriptRoot\ConvertTo-SNSRoleHtml.ps1
 . $PSScriptRoot\Update-SNSharedMailbox.ps1
 . $PSScriptRoot\Get-SNSRoleListMember.ps1
 . $PSScriptRoot\Set-SNSMailListSetting.ps1

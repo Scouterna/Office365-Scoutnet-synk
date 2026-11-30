@@ -355,25 +355,11 @@ Catch
 
 # Skapa ett mail med loggen och skicka till admin.
 
-$bodyData = (Get-SNSRunSummary -Configuration $conf) + [Environment]::NewLine +
-    (Get-Content -Path $conf.LogFilePath -Raw -Encoding UTF8 -ErrorAction "Continue")
-$params = @{
-    Message = @{
-        Subject = $LogEmailSubject
-        Body = @{
-            ContentType = "Text"
-            Content = $bodyData
-        }
-        ToRecipients = @(
-            @{
-                EmailAddress = @{
-                    Address = $LogEmailToAddress
-                }
-            }
-        )
-    }
-    SaveToSentItems = "false"
-}
+$params = New-SNSLogEmailBodyParameter -Configuration $conf `
+    -Subject $LogEmailSubject -ToRecipients $LogEmailToAddress `
+    -IncludeRunSummary -IncludeScoutnetRoles
+
+# Anpassa $params.Message innan e-posten skickas om det behövs.
 
 Send-MgUserMail -UserId $LogEmailFromAddress -BodyParameter $params
 

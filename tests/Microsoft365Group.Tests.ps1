@@ -626,6 +626,7 @@ Describe 'Update-SNMicrosoft365Group' {
 
     It 'rejects team_owners_role with source mail_list before fetching data' {
         InModuleScope Office365-Scoutnet-synk {
+            function Get-EXOMailbox {}
             $configuration = [SNSConfiguration]::new()
             $configuration.Microsoft365GroupSettings = @{
                 'Ledare' = @{
@@ -649,6 +650,7 @@ Describe 'Update-SNMicrosoft365Group' {
 
     It 'rejects team_owners_role when source is omitted before fetching data' {
         InModuleScope Office365-Scoutnet-synk {
+            function Get-EXOMailbox {}
             $configuration = [SNSConfiguration]::new()
             $configuration.Microsoft365GroupSettings = @{
                 'Extern grupp' = @{
