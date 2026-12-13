@@ -1,6 +1,6 @@
 #### Project Overview
 
-Office365-Scoutnet-synk (v3.2.0) is a PowerShell 7.6+ module that synchronizes Scoutnet members, leader roles, and mailing lists with Microsoft 365 user accounts, distribution lists, Microsoft 365 groups, Teams, and shared mailboxes, and sends compliance reports/reminders for mandatory requirements (*Trygga möten* and *registerutdrag*). Scripts run both locally and as Azure Automation Runbooks (using Managed Identity). 
+Office365-Scoutnet-synk (v3.3.0) is a PowerShell 7.6+ module that synchronizes Scoutnet members, leader roles, and mailing lists with Microsoft 365 user accounts, distribution lists, Microsoft 365 groups, Teams, and shared mailboxes, and sends compliance reports/reminders for mandatory requirements (*Trygga möten* and *registerutdrag*). Scripts run both locally and as Azure Automation Runbooks (using Managed Identity). 
 
 #### Agent Workflow & Token Efficiency
 

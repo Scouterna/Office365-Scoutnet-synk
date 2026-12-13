@@ -8,7 +8,7 @@
 RootModule = 'Office365-Scoutnet-synk.psm1'
 
 # Version number of this module.
-ModuleVersion = '3.2.1'
+ModuleVersion = '3.3.0'
 
 # Supported PSEditions
 # CompatiblePSEditions = @()
@@ -145,8 +145,14 @@ PrivateData = @{
         ReleaseNotes = @'
 Uppgradering från tidigare versioner: https://github.com/Scouterna/Office365-Scoutnet-synk/wiki/Ny-version
 
-## 3.2.1
+## 3.3.0
+### Nya funktioner
+- Ny funktion New-SNSLogEmailBodyParameter skapar en redigerbar HTML-bodyparameter för loggmejl med färgmarkering av varningar och fel.
+- New-SNSLogEmailBodyParameter kan även lägga till en tabell över Scoutnet-roller och medlemmar efter loggen.
+- Ny inställning team_owners_role väljer ytterligare ägare till Teams från medlemmar med angivna Scoutnet-roller. Stöds för grupper med source troop_roles eller group_roles.
+- Ny inställning MandatoryMomentReportRecipientsRole lägger till rapportmottagare utifrån Scoutnet-roller. Både dessa och manuellt angivna mottagare valideras mot användarbrevlådor i Microsoft 365 och skickas till deras primära e-postadresser.
 
+## 3.2.1
 ### Bugfixar och förbättringar
 - Uppdaterad Get-RandomPassword så att den genererar starkare lösenord med fler tecken. Lösenordet som genereras är nu 20 tecken långt och innehåller minst 1 gemen, 1 versal, 1 siffra och 1 specialtecken.
   Tidigare version genererade lösenord som inte alltid uppfyllde Microsofts krav på lösenordskomplexitet.
@@ -157,8 +163,6 @@ Uppgradering från tidigare versioner: https://github.com/Scouterna/Office365-Sc
 - Ny funktion Update-SNSharedMailbox för delade mailboxar. Skapar delade mailboxar och synkar Full Access och Skicka som (Send As) utifrån maillistor och roller i Scoutnet. Se https://github.com/Scouterna/Office365-Scoutnet-synk/wiki/Manual-Delade-mailboxar
 - Ny funktion Send-SNSMandatoryMomentReminder skickar påminnelser till ledare som behöver göra eller förnya Trygga möten eller registerutdrag. Se https://github.com/Scouterna/Office365-Scoutnet-synk/wiki/Manual-Obligatoriska-moment
 - Ny funktion Invoke-SNSMandatoryMomentReportAndReminder kör rapport och påminnelser med gemensamt kördatum. Anropet kan begränsas till rapport eller påminnelser.
-- Ny funktion New-SNSLogEmailBodyParameter skapar en redigerbar HTML-bodyparameter för loggmejl med färgmarkering av varningar och fel.
-- New-SNSLogEmailBodyParameter kan även lägga till en tabell över Scoutnet-roller och medlemmar efter loggen.
 - Update-SNMicrosoft365Group och Update-SNSharedMailbox: keep_members lägger nu till extra medlemmar utan Scoutnet-koppling och skyddar dem från borttagning. source är valfritt när keep_members anges. Se https://github.com/Scouterna/Office365-Scoutnet-synk/wiki/Manual-Microsoft-365-grupper
 - Distributionsgrupper har nya inställningar: send_as, require_moderation, moderators, bypass_moderation, moderation_notification, member_join_restriction och member_depart_restriction. Se https://github.com/Scouterna/Office365-Scoutnet-synk/wiki/Manual-Distributionsgrupper
 
