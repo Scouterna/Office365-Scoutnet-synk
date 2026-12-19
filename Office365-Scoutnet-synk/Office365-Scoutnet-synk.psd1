@@ -8,7 +8,7 @@
 RootModule = 'Office365-Scoutnet-synk.psm1'
 
 # Version number of this module.
-ModuleVersion = '3.2.0'
+ModuleVersion = '3.2.1'
 
 # Supported PSEditions
 # CompatiblePSEditions = @()
@@ -142,6 +142,12 @@ PrivateData = @{
         # ReleaseNotes of this module
         ReleaseNotes = @'
 Uppgradering från tidigare versioner: https://github.com/Scouterna/Office365-Scoutnet-synk/wiki/Ny-version
+
+## 3.2.1
+
+### Bugfixar och förbättringar
+- Uppdaterad Get-RandomPassword så att den genererar starkare lösenord med fler tecken. Lösenordet som genereras är nu 20 tecken långt och innehåller minst 1 gemen, 1 versal, 1 siffra och 1 specialtecken.
+  Tidigare version genererade lösenord som inte alltid uppfyllde Microsofts krav på lösenordskomplexitet.
 
 ## 3.2.0
 ### Nya funktioner

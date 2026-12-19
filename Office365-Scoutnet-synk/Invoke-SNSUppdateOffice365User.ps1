@@ -268,19 +268,32 @@ function Get-RandomPassword
     [OutputType([string])]
     param (
         [Parameter(Mandatory=$true, HelpMessage="Lenght of password to create.")]
+        [ValidateRange(8, 256)]
         [int] $length
     )
-    $charSet = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'.ToCharArray()
-    $rng = New-Object System.Security.Cryptography.RNGCryptoServiceProvider
-    $bytes = New-Object byte[]($length)
+    $charGroups = @(
+        'abcdefghijklmnopqrstuvwxyz'
+        'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+        '0123456789'
+        '!@#$%^&*-_+=?'
+    )
+    $charSet = ($charGroups -join '').ToCharArray()
+    $result = [char[]]::new($length)
 
-    $rng.GetBytes($bytes)
-
-    $result = New-Object char[]($length)
-
-    for ($i = 0 ; $i -lt $length ; $i++)
+    for ($i = 0; $i -lt $charGroups.Count; $i++)
     {
-        $result[$i] = $charSet[$bytes[$i]%$charSet.Length]
+        $result[$i] = $charGroups[$i][[System.Security.Cryptography.RandomNumberGenerator]::GetInt32($charGroups[$i].Length)]
+    }
+
+    for ($i = $charGroups.Count; $i -lt $length; $i++)
+    {
+        $result[$i] = $charSet[[System.Security.Cryptography.RandomNumberGenerator]::GetInt32($charSet.Length)]
+    }
+
+    for ($i = $result.Length - 1; $i -gt 0; $i--)
+    {
+        $swapIndex = [System.Security.Cryptography.RandomNumberGenerator]::GetInt32($i + 1)
+        $result[$i], $result[$swapIndex] = $result[$swapIndex], $result[$i]
     }
 
     return (-join $result)
@@ -369,7 +382,7 @@ function Invoke-SNSCreateUserAndUpdateUserData
 #region Fetch data for the new user
             try
             {
-                $UserPassword = Get-RandomPassword 15
+                $UserPassword = Get-RandomPassword 20
                 $createUserparams = @{
                     AccountEnabled = $true
                     DisplayName = $DisplayName

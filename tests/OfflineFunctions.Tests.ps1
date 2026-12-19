@@ -624,10 +624,15 @@ Describe 'Get-SNSMaillistInfo' {
 }
 
 Describe 'Get-RandomPassword' {
-    It 'returns the requested number of alphanumeric characters' {
-        $password = Get-RandomPassword -length 24
+    It 'returns the requested length with all required character types' {
+        foreach ($length in @(8, 24, 256)) {
+            $password = Get-RandomPassword -length $length
 
-        $password.Length | Should -Be 24
-        $password | Should -Match '^[a-zA-Z0-9]+$'
+            $password.Length | Should -Be $length
+            $password | Should -Match '[a-z]'
+            $password | Should -Match '[A-Z]'
+            $password | Should -Match '[0-9]'
+            $password | Should -Match '[-!@#$%^&*_+=?]'
+        }
     }
 }
