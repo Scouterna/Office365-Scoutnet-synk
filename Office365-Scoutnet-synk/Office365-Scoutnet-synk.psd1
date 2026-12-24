@@ -8,7 +8,7 @@
 RootModule = 'Office365-Scoutnet-synk.psm1'
 
 # Version number of this module.
-ModuleVersion = '3.3.0'
+ModuleVersion = '3.3.1'
 
 # Supported PSEditions
 # CompatiblePSEditions = @()
@@ -144,6 +144,10 @@ PrivateData = @{
         # ReleaseNotes of this module
         ReleaseNotes = @'
 Uppgradering från tidigare versioner: https://github.com/Scouterna/Office365-Scoutnet-synk/wiki/Ny-version
+
+## 3.3.1
+### Bugfixar och förbättringar
+- Releaseflödet skapar nu changelog från Conventional Commits och publicerar GitHub-releaser kompatibla med immutabla releaser.
 
 ## 3.3.0
 ### Nya funktioner

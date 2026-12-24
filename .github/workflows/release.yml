@@ -14,9 +14,12 @@ jobs:
     runs-on: "ubuntu-latest"
     permissions:
       contents: write
+      pull-requests: read
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - name: "Validate release tag"
         env:
           TAG_NAME: ${{ github.ref_name }}
@@ -47,15 +50,24 @@ jobs:
         run: |
           Test-ModuleManifest Office365-Scoutnet-synk/Office365-Scoutnet-synk.psd1 -ErrorAction Stop
 
-      - uses: "marvinpinto/action-automatic-releases@latest"
+      - name: Generate release notes
+        uses: orhun/git-cliff-action@v4
         with:
-          repo_token: "${{ secrets.GITHUB_TOKEN }}"
+          config: cliff.toml
+          args: --latest --strip header
+        env:
+          OUTPUT: RELEASE_NOTES.md
+          GITHUB_REPO: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: ncipollo/release-action@v1
+        with:
+          token: "${{ secrets.GITHUB_TOKEN }}"
+          tag: ${{ github.ref_name }}
           prerelease: ${{ contains(github.ref_name, '-') }}
-          files: |
-            LICENSE
-            MaillistSynk.ps1
-            MaillistSynk_local.ps1
-            Office365-Scoutnet-synk.zip
+          immutableCreate: true
+          bodyFile: RELEASE_NOTES.md
+          artifacts: "LICENSE,MaillistSynk.ps1,MaillistSynk_local.ps1,Office365-Scoutnet-synk.zip"
 
       - name: "Publish to PowerShell Gallery"
         env:
